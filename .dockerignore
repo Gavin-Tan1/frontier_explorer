@@ -1,0 +1,9 @@
+.git
+build/
+install/
+log/
+maps/
+.vscode/
+__pycache__/
+*.pyc
+rosbag2_*/

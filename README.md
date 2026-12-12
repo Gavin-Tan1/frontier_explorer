@@ -55,6 +55,46 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
+## Containerized setup
+
+For working on this after upgrading past Ubuntu 24.04 / ROS 2 Jazzy. The
+`Dockerfile` pins Ubuntu 24.04 + ROS 2 Jazzy and clones `tb3_ws`'s 4 upstream
+repos at the exact commits resolved on 2026-12-11 (not `-b jazzy`, so upstream
+changes there can't change what the image contains).
+
+One-time host prerequisite, for GPU-accelerated Gazebo: install
+[`nvidia-container-toolkit`](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+and configure it for Docker (`sudo nvidia-ctk runtime configure --runtime=docker`,
+then restart the Docker daemon).
+
+```bash
+docker build -t frontier_explorer:latest .
+./run.sh
+```
+
+Each of the 4 "terminals" from the Usage section below is then a separate
+shell into the same container:
+
+```bash
+docker exec -it frontier_explorer bash
+```
+
+**Caveats** (see the containerization discussion in this repo's history/PR for
+the full list):
+- Source is baked into the image, not bind-mounted. A code change means
+  `docker build` again, then `docker rm -f frontier_explorer && ./run.sh` —
+  which kills whatever's running (Gazebo/slam_toolbox/RViz/teleop) in the old
+  container. There's no way to rebuild just `frontier_explorer` in place
+  without restarting your whole sim session.
+- Only `maps/` survives a rebuild; everything else (in-progress SLAM state,
+  robot pose) is lost when the container is recreated.
+- GPU passthrough and X11 display depend on the *host's* driver/Xorg/Wayland
+  stack, which the container can't freeze — these may need re-checking after
+  the Ubuntu upgrade.
+- `--network host` means no network isolation: anything else on the host
+  using `ROS_DOMAIN_ID=30` will cross-talk with the container, same as your
+  terminals do today.
+
 ## Usage
 
 ### Manual mapping (baseline)
