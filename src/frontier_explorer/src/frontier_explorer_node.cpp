@@ -4,6 +4,7 @@
 #include "frontier_explorer/grid_utils.hpp"
 #include "frontier_explorer/frontier_markers_rviz.hpp"
 #include <vector>
+#include <queue>
 
 /*
 cell mapping:
@@ -13,6 +14,12 @@ cell mapping:
 */
 
 namespace frontier_explorer{
+  struct Frontier{
+    std::vector<Cell> cells;
+    Cell goal {0, 0};
+  };
+  constexpr std::size_t min_frontier_size = 5;
+
   class FrontierExplorerNode : public rclcpp::Node{
     public:
       FrontierExplorerNode() : Node("frontier_explorer"){
@@ -43,7 +50,6 @@ namespace frontier_explorer{
         return false;
       }
 
-
       std::vector<Cell> findFrontierCells(const nav_msgs::msg::OccupancyGrid & map) const{
         std::vector<Cell> cells;
 
@@ -56,6 +62,46 @@ namespace frontier_explorer{
           }
         }
         return cells;
+      }
+      
+      std::vector<Frontier> groupFrontiers(const nav_msgs::msg::MapMetaData & info, const std::vector<Cell> & frontier_cells) const{
+        const int map_total = static_cast<int>(info.width) * static_cast<int>(info.height);
+
+        std::vector<bool> is_frontier(map_total, false);
+        for(const Cell & c : frontier_cells){
+          is_frontier[toIndex(info, c)] = true;
+        }
+
+        std::vector<bool> visited(map_total, false);
+        std::vector<Frontier> frontiers;
+
+        // for each start in frontier_cells
+//   if start is visited: skip it
+//   make a Frontier f and a std::queue<Cell> q
+//   push start into q, and mark start visited
+//
+//   while q is not empty
+//     take the front cell out of q (read it, then pop it)
+//     add that cell to f.cells
+//
+//     for dx from -1 to 1
+//       for dy from -1 to 1
+//         if dx and dy are both 0: skip (that's the cell itself)
+//         make the neighbour n
+//         if n is out of bounds: skip
+//         if n is not a frontier cell: skip
+//         if n is already visited: skip
+//         mark n visited, push n into q
+//
+//   if f has fewer than min_frontier_size cells: skip it
+//   set f.goal to the middle cell of f.cells
+//   add f to frontiers
+
+
+
+        return frontiers;
+
+
       }
 
       
